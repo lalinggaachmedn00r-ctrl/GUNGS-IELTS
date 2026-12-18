@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexPrep — IELTS & TOEFL Interactive Study Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Newsreader', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .user-highlight {
+      background-color: #fef08a;
+      border-bottom: 2px solid #eab308;
+      padding: 0 2px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1); }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .recording-active { animation: recPulse 1.5s infinite; }
+
+    .view-section { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div>
+        <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-indigo-800 text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-slate-900 leading-none tracking-tight">ApexPrep</h1>
+              <span class="text-[11px] font-medium text-emerald-600">Dynamic Study Suite</span>
+            </div>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Exam Mode Switcher -->
+        <div class="p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-1">Target Kurikulum</div>
+          <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+            <button id="mode-btn-IELTS" onclick="switchMode('IELTS')" class="py-1.5 text-xs font-semibold rounded-lg transition-all">IELTS</button>
+            <button id="mode-btn-TOEFL" onclick="switchMode('TOEFL')" class="py-1.5 text-xs font-semibold rounded-lg transition-all">TOEFL iBT</button>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="px-3 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-3 pt-1">Menu Utama</div>
+          <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          </button>
+
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-3 pt-4">4 Modul Skill</div>
+          <button data-nav="reading" onclick="navigate('reading')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Reading Lab
+          </button>
+          <button data-nav="listening" onclick="navigate('listening')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="headphones" class="w-4 h-4"></i> Listening Studio
+          </button>
+          <button data-nav="writing" onclick="navigate('writing')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i> Writing Lab
+          </button>
+          <button data-nav="speaking" onclick="navigate('speaking')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="mic" class="w-4 h-4"></i> Speaking Simulator
+          </button>
+
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-3 pt-4">Latihan & Evaluasi</div>
+          <button data-nav="vocab" onclick="navigate('vocab')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="layers" class="w-4 h-4"></i> Smart Flashcards
+          </button>
+          <button data-nav="mock" onclick="navigate('mock')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <i data-lucide="trophy" class="w-4 h-4"></i> Mini Mock Test
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i> Streak Harian
+          </span>
+          <span class="font-bold text-slate-900" id="sidebar-streak">1 Hari</span>
+        </div>
+        <button onclick="resetAllProgress()" class="w-full mt-2 text-[11px] text-slate-400 hover:text-rose-600 transition-colors text-left flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset Progres Lokal
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <header class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="header-title" class="font-bold text-slate-900 text-base lg:text-lg leading-tight">Dashboard</h2>
+            <p id="header-subtitle" class="text-xs text-slate-500 hidden sm:block">Ringkasan progres & target harian Anda</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="header-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Mode: IELTS
+          </span>
+          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+            <i data-lucide="target" class="w-3.5 h-3.5"></i>
+            <span id="header-est-score">Est. Band 6.5</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="app-viewport" class="flex-1 overflow-y-auto p-4 lg:p-8">
+
+        <!-- ================= DASHBOARD ================= -->
+        <section id="view-dashboard" class="view-section max-w-6xl mx-auto space-y-6">
+          <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-2xl p-6 lg:p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="absolute right-0 top-0 -mr-10 -mt-10 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-100 mb-3">
+                  Persiapan Terstruktur • <span class="mode-label">IELTS Academic</span>
+                </span>
+                <h3 class="text-2xl lg:text-3xl font-bold tracking-tight">Selamat datang di ApexPrep!</h3>
+                <p class="text-indigo-100/90 text-sm mt-1.5 max-w-xl">
+                  Fokus pada konsistensi harian. Gunakan bank soal bawaan, import JSON, fetch URL eksternal, atau generator soal baru.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="navigate('mock')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-all shadow-sm flex items-center gap-2">
+                  <i data-lucide="play" class="w-4 h-4 fill-slate-950"></i> Mulai Mock Test
+                </button>
+                <button onclick="navigate('vocab')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-sm border border-white/15 transition-all flex items-center gap-2">
+                  <i data-lucide="layers" class="w-4 h-4"></i> Review Kosakata
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Estimasi Skor</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900" id="stat-score">Band 6.5</div>
+              <p class="text-xs text-emerald-600 font-medium mt-1" id="stat-score-sub">Skala 0 – 9.0</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Soal Dikerjakan</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900" id="stat-answered">0</div>
+              <p class="text-xs text-slate-500 mt-1" id="stat-accuracy">Akurasi: 0%</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kosakata Dikuasai</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900" id="stat-vocab">0 / 12</div>
+              <p class="text-xs text-slate-500 mt-1" id="stat-bank-counts">Bank: 3 bacaan</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Streak Belajar</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900" id="stat-streak">1 Hari</div>
+              <p class="text-xs text-slate-500 mt-1">Pertahankan konsistensi!</p>
+            </div>
+          </div>
+
+          <!-- Bank Soal Dinamis & JSON Sync -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-slate-900">Bank Soal Dinamis & JSON Sync</h4>
+                <p class="text-xs text-slate-500">Import/export paket JSON, fetch URL eksternal dengan fallback lokal, atau generate soal baru</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportQuestionBank()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Export JSON</button>
+                <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 cursor-pointer">
+                  Import JSON
+                  <input type="file" accept=".json,application/json" onchange="importQuestionBankFile(event)" class="hidden">
+                </label>
+                <button onclick="generateLocalReadingPassage()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">+ Generate Soal (Lokal)</button>
+                <button onclick="resetQuestionBank()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">Reset Bank</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="remote-bank-url" type="url" placeholder="https://raw.githubusercontent.com/.../bank.json"
+                class="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <button onclick="fetchRemoteQuestionBank()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white">Fetch URL</button>
+            </div>
+
+            <details class="text-xs bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <summary class="font-semibold text-slate-700 cursor-pointer">Konfigurasi API Generator (Opsional)</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                <input id="api-endpoint" type="url" placeholder="Endpoint API (OpenAI-compatible)" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+                <input id="api-model" type="text" placeholder="Model (mis. gpt-4o-mini)" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+                <input id="api-key" type="password" placeholder="API Key (disimpan di sessionStorage)" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+              </div>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">Jika kosong, gunakan tombol <strong>+ Generate Soal (Lokal)</strong>.</span>
+                <button onclick="generateReadingViaAPI()" class="px-3.5 py-1.5 rounded-lg font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Generate via API</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h4 class="font-bold text-slate-900">Penguasaan per Skill</h4>
+                  <p class="text-xs text-slate-500">Diperbarui otomatis berdasarkan aktivitas latihan Anda</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 mode-label-short">IELTS</span>
+              </div>
+              <div class="space-y-5" id="skill-bars-container"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="font-bold text-slate-900">Daily Target</h4>
+                  <p class="text-xs text-slate-500">Checklist tersimpan otomatis</p>
+                </div>
+                <span id="checklist-progress-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0/5</span>
+              </div>
+              <div id="daily-checklist" class="space-y-2.5 flex-1"></div>
+              <form onsubmit="addDailyTask(event)" class="mt-4 pt-4 border-t border-slate-100 flex gap-2">
+                <input id="new-task-input" type="text" placeholder="Tambah target baru..." class="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <button type="submit" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold">Tambah</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= READING LAB ================= -->
+        <section id="view-reading" class="view-section hidden h-full max-w-7xl mx-auto flex flex-col gap-4">
+          <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-slate-500">Pilih Bacaan:</span>
+              <div id="reading-tabs" class="flex gap-1.5 flex-wrap"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="highlightSelection()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200">
+                <i data-lucide="highlighter" class="w-3.5 h-3.5"></i> Highlight Teks
+              </button>
+              <button onclick="clearHighlights()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Hapus</button>
+              <div class="h-5 w-px bg-slate-200 mx-1"></div>
+              <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-mono font-semibold">
+                <i data-lucide="timer" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span id="reading-timer">20:00</span>
+                <button onclick="toggleReadingTimer()" id="reading-timer-btn" class="ml-1 text-emerald-300 hover:text-white underline text-[11px]">Start</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 overflow-y-auto shadow-xs max-h-[68vh] lg:max-h-[calc(100vh-14rem)]">
+              <div class="flex items-center justify-between mb-3">
+                <span id="reading-passage-tag" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700"></span>
+                <span class="text-[11px] text-slate-400">Blok teks lalu klik Highlight</span>
+              </div>
+              <h3 id="reading-passage-title" class="text-xl font-bold font-serif text-slate-900 mb-4 leading-snug"></h3>
+              <div id="reading-passage-body" class="font-serif text-[16px] leading-relaxed text-slate-700 space-y-4 select-text"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 overflow-y-auto shadow-xs max-h-[68vh] lg:max-h-[calc(100vh-14rem)] flex flex-col">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h4 class="font-bold text-slate-900 text-sm">Pertanyaan Pemahaman</h4>
+                <span id="reading-score-badge" class="text-xs font-semibold text-slate-500">Belum dinilai</span>
+              </div>
+              <div id="reading-questions-container" class="space-y-6 flex-1"></div>
+              <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button onclick="resetReadingAnswers()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Ulangi</button>
+                <button onclick="checkReadingAnswers()" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Periksa Jawaban & Pembahasan</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= LISTENING STUDIO ================= -->
+        <section id="view-listening" class="view-section hidden max-w-5xl mx-auto space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Web Speech API Audio Engine</span>
+                <h3 id="listening-title" class="text-xl font-bold text-slate-900 mt-0.5"></h3>
+              </div>
+              <div id="listening-tabs" class="flex gap-1.5 flex-wrap"></div>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col md:flex-row items-center gap-4">
+              <div class="flex items-center gap-2">
+                <button onclick="playListeningAudio()" class="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-md">
+                  <i data-lucide="play" class="w-5 h-5 fill-slate-950 ml-0.5"></i>
+                </button>
+                <button onclick="pauseListeningAudio()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                  <i data-lucide="pause" class="w-4 h-4"></i>
+                </button>
+                <button onclick="stopListeningAudio()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                  <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex-1 w-full">
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                  <span id="audio-status-text" class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-500"></span> Siap diputar</span>
+                  <span id="audio-context-label" class="text-emerald-400 font-medium">Lecture / Conversation</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                  <div id="audio-progress-bar" class="h-full bg-emerald-400 w-0 transition-all duration-300"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <select id="listening-accent" onchange="stopListeningAudio()" class="bg-white/10 border border-white/15 text-white text-xs rounded-lg px-2.5 py-1.5">
+                  <option value="en-GB" class="text-slate-900">UK Accent (en-GB)</option>
+                  <option value="en-US" class="text-slate-900">US Accent (en-US)</option>
+                </select>
+                <select id="listening-rate" onchange="stopListeningAudio()" class="bg-white/10 border border-white/15 text-white text-xs rounded-lg px-2 py-1.5">
+                  <option value="0.85" class="text-slate-900">0.85x</option>
+                  <option value="1" selected class="text-slate-900">1.0x</option>
+                  <option value="1.15" class="text-slate-900">1.15x</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <button onclick="toggleTranscript()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span id="transcript-btn-label">Tampilkan / Sembunyikan Transkrip</span>
+              </button>
+              <div id="listening-transcript" class="hidden mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-line font-serif"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <h4 class="font-bold text-slate-900 text-sm">Soal Pemahaman Audio</h4>
+              <span id="listening-score-badge" class="text-xs font-semibold text-slate-500">Belum dinilai</span>
+            </div>
+            <div id="listening-questions-container" class="space-y-5"></div>
+            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end gap-3">
+              <button onclick="checkListeningAnswers()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Periksa Jawaban</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= WRITING LAB ================= -->
+        <section id="view-writing" class="view-section hidden max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="writing-tabs" class="flex gap-2 flex-wrap"></div>
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-mono font-semibold">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span id="writing-timer">40:00</span>
+              <button onclick="toggleWritingTimer()" id="writing-timer-btn" class="ml-1 text-emerald-300 hover:text-white underline text-[11px]">Start</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <span id="writing-task-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700"></span>
+                <h3 id="writing-prompt-title" class="text-lg font-bold text-slate-900 mt-2"></h3>
+                <p id="writing-prompt-desc" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+                <div class="mt-3 flex items-center gap-4 text-xs text-slate-500">
+                  <span>Target: <strong id="writing-min-words">250</strong> kata</span>
+                  <span>Waktu ideal: <strong id="writing-rec-time">40</strong> menit</span>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col">
+                <div class="flex items-center justify-between mb-2 px-1">
+                  <span class="text-xs font-semibold text-slate-500">Editor Esai (Tersimpan otomatis)</span>
+                  <div class="flex items-center gap-3">
+                    <span id="writing-word-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 kata</span>
+                    <button onclick="saveWritingDraft()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Simpan</button>
+                  </div>
+                </div>
+                <textarea id="writing-editor" oninput="handleWritingInput()" rows="13" placeholder="Mulai tulis esai Anda di sini..." class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-sm leading-relaxed resize-y"></textarea>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <button onclick="toggleSampleEssay()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>Lihat / Sembunyikan Contoh Jawaban</span>
+                  </button>
+                  <button onclick="clearWritingEditor()" class="text-xs font-medium text-slate-400 hover:text-rose-600">Kosongkan Editor</button>
+                </div>
+                <div id="writing-sample-container" class="hidden mt-4 p-5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-sm text-slate-700 font-serif leading-relaxed whitespace-pre-line"></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs h-fit">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm">Self-Assessment Rubric</h4>
+                  <p class="text-[11px] text-slate-500">Evaluasi mandiri tulisan Anda</p>
+                </div>
+                <span id="rubric-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0/4</span>
+              </div>
+              <div id="writing-rubric-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SPEAKING SIMULATOR ================= -->
+        <section id="view-speaking" class="view-section hidden max-w-5xl mx-auto space-y-6">
+          <div id="speaking-tabs" class="flex gap-2 flex-wrap"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span id="speaking-part-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-indigo-50 text-indigo-700"></span>
+                  <div class="text-xs font-semibold text-slate-500">
+                    Prep: <strong id="speaking-prep-label">60s</strong> • Speak: <strong id="speaking-talk-label">120s</strong>
+                  </div>
+                </div>
+                <h3 id="speaking-prompt-title" class="text-xl font-bold text-slate-900 leading-snug"></h3>
+                <ul id="speaking-bullets" class="mt-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-slate-50 p-4 rounded-xl border border-slate-100"></ul>
+              </div>
+
+              <div class="mt-6 pt-6 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                  <div class="flex items-center gap-3">
+                    <div class="text-3xl font-mono font-extrabold text-slate-900" id="speaking-timer-display">01:00</div>
+                    <span id="speaking-phase-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Siap</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="startSpeakingPhase('prep')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">Mulai Prep</button>
+                    <button onclick="startSpeakingPhase('talk')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Mulai Bicara</button>
+                    <button onclick="resetSpeakingTimer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 bg-slate-100"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <button id="btn-record-toggle" onclick="toggleRecording()" class="w-11 h-11 rounded-full bg-rose-500 hover:bg-rose-400 text-white flex items-center justify-center">
+                      <i data-lucide="mic" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                      <div id="rec-status-title" class="text-sm font-semibold">Rekam Suara Anda</div>
+                      <div id="rec-status-sub" class="text-xs text-slate-400">Gunakan mikrofon browser untuk evaluasi mandiri</div>
+                    </div>
+                  </div>
+                  <audio id="speaking-audio-playback" controls class="hidden h-9 w-full sm:w-64 rounded-lg"></audio>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 text-sm mb-1 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Kosakata & Frasa Kunci
+              </h4>
+              <p class="text-xs text-slate-500 mb-4">Gunakan frasa ini untuk menaikkan skor Lexical Resource</p>
+              <div id="speaking-vocab-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SMART FLASHCARDS ================= -->
+        <section id="view-vocab" class="view-section hidden max-w-3xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center gap-2">
+              <button onclick="setVocabFilter('all')" id="vf-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Semua (<span id="vf-count-all">12</span>)</button>
+              <button onclick="setVocabFilter('learning')" id="vf-learning" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Belum Hafal</button>
+              <button onclick="setVocabFilter('mastered')" id="vf-mastered" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Sudah Hafal</button>
+            </div>
+            <span id="vocab-index-label" class="text-xs font-bold text-slate-500">Kartu 1 / 12</span>
+          </div>
+
+          <div class="perspective-1000 w-full h-80 cursor-pointer" onclick="flipCard()">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+              <div class="absolute inset-0 backface-hidden bg-white border-2 border-slate-200 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-sm">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 mb-4">Academic Word List</span>
+                <h3 id="fc-word" class="text-4xl font-extrabold text-slate-900 tracking-tight"></h3>
+                <p id="fc-phonetic" class="text-sm text-slate-400 font-mono mt-1.5"></p>
+                <button onclick="event.stopPropagation(); speakCurrentWord();" class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs font-semibold">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i> Dengarkan Pelafalan
+                </button>
+                <span class="absolute bottom-5 text-xs text-slate-400">Klik kartu untuk melihat arti & contoh</span>
+              </div>
+
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-8 flex flex-col justify-between shadow-lg">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span id="fc-pos" class="text-xs font-semibold text-emerald-400 uppercase tracking-wider"></span>
+                    <span id="fc-status-tag" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10"></span>
+                  </div>
+                  <h4 id="fc-meaning" class="text-xl font-bold leading-snug"></h4>
+                  <p id="fc-example" class="mt-4 text-sm text-indigo-100 font-serif italic bg-white/5 p-3.5 rounded-xl border border-white/10"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="text-slate-400 font-semibold">Sinonim:</span>
+                  <div id="fc-synonyms" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i> Sebelumnya
+            </button>
+            <div class="flex gap-2">
+              <button onclick="markVocabStatus(false)" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold">Belum Hafal</button>
+              <button onclick="markVocabStatus(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">Sudah Hafal</button>
+            </div>
+            <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+              Berikutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= MINI MOCK TEST ================= -->
+        <section id="view-mock" class="view-section hidden max-w-4xl mx-auto space-y-6">
+          <div id="mock-intro" class="bg-white rounded-3xl border border-slate-200 p-8 lg:p-10 text-center shadow-xs">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5">
+              <i data-lucide="trophy" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-slate-900">Mini Mock Test (<span class="mode-label-short">IELTS</span>)</h3>
+            <p class="text-sm text-slate-600 max-w-lg mx-auto mt-2">
+              Simulasi campuran soal berbatas waktu <strong>8 menit</strong> dengan konversi skor otomatis.
+            </p>
+            <button onclick="startMockTest()" class="mt-6 px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md">
+              Mulai Simulasi Sekarang
+            </button>
+          </div>
+
+          <div id="mock-active" class="hidden space-y-5">
+            <div class="bg-white px-5 py-3.5 rounded-2xl border border-slate-200 flex items-center justify-between shadow-xs sticky top-0 z-10">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700" id="mock-progress-text">Soal 1 / 8</span>
+              <div class="flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 bg-slate-100 px-3 py-1 rounded-lg">
+                <i data-lucide="timer" class="w-4 h-4 text-rose-500"></i>
+                <span id="mock-timer">08:00</span>
+              </div>
+            </div>
+            <div id="mock-questions-list" class="space-y-4"></div>
+            <div class="flex justify-end">
+              <button onclick="submitMockTest()" class="px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">Selesai & Lihat Hasil</button>
+            </div>
+          </div>
+
+          <div id="mock-results" class="hidden bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-6">
+            <div class="text-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Hasil Simulasi</span>
+              <h3 class="text-4xl font-extrabold text-slate-900 mt-2" id="mock-final-score">Band 7.5</h3>
+              <p class="text-sm text-slate-500 mt-1" id="mock-final-raw"></p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="mock-category-breakdown"></div>
+            <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-sm text-indigo-900" id="mock-evaluation-tip"></div>
+            <div class="flex justify-center gap-3">
+              <button onclick="startMockTest()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Coba Lagi</button>
+              <button onclick="navigate('dashboard')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs">Kembali ke Dashboard</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 border border-slate-700">
+      <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-msg">Notifikasi</span>
+    </div>
+  </div>
+
+  <script>
+    const READING_DATA = [
+      {
+        id: 'r1',
+        tag: 'Environment & Technology',
+        title: 'The Quiet Revolution of Urban Vertical Farming',
+        paragraphs: [
+          'As global urban populations swell past 55% of humanity, traditional agricultural supply chains face mounting pressure from climate volatility and arable land scarcity.',
+          'Hydroponic or aeroponic vertical farms recirculate nutrient-rich water, reducing water use by up to 95 percent without synthetic pesticides.',
+          'Artificial LED lighting remains a key energy bottleneck until renewable grids expand further.'
+        ],
+        questions: [
+          { id: 'rq_vf_1', q: 'How much water can vertical farming save?', options: ['Up to 55%', 'Up to 75%', 'Up to 95%', '100%'], answer: 2, explanation: 'Paragraf 2 menyebutkan hingga 95%.' },
+          { id: 'rq_vf_2', q: 'TRUE / FALSE / NOT GIVEN: Vertical farms avoid synthetic pesticides.', options: ['TRUE', 'FALSE', 'NOT GIVEN'], answer: 0, explanation: 'TRUE — Disebutkan di paragraf 2.' }
+        ]
+      }
+    ];
+
+    const LISTENING_DATA = [
+      {
+        id: 'l1',
+        title: 'University Library Orientation',
+        context: 'Campus Conversation',
+        transcript: 'Undergraduates can borrow up to eight books for three weeks. Silent study is on the third floor.',
+        questions: [
+          { id: 'lq_lib_1', q: 'How many books can undergraduates borrow?', options: ['5', '8', '12', '15'], answer: 1 }
+        ]
+      }
+    ];
+
+    const WRITING_DATA = {
+      IELTS: [{ id: 'w_ielts_2', badge: 'IELTS Task 2 • Essay', title: 'Remote Work vs. Office Collaboration', desc: 'Discuss both views and give your opinion.', minWords: 250, recTime: 40, sample: 'Hybrid models balance flexibility with mentorship.' }],
+      TOEFL: [{ id: 'w_toefl_1', badge: 'TOEFL Academic Discussion', title: 'Should Universities Mandate Coding Courses?', desc: 'State and support your position.', minWords: 100, recTime: 10, sample: 'Basic coding fosters structured problem-solving.' }]
+    };
+
+    const SPEAKING_DATA = {
+      IELTS: [{ id: 's_ielts_2', part: 'IELTS Part 2 • Cue Card', prep: 60, talk: 120, title: 'Describe a useful skill you learned.', bullets: ['What it is', 'How you learned it'], vocab: [{ word: 'indispensable', desc: 'sangat penting' }] }],
+      TOEFL: [{ id: 's_toefl_1', part: 'TOEFL Task 1 • Independent', prep: 15, talk: 45, title: 'Solo vs. group study?', bullets: ['State preference', 'Give reasons'], vocab: [{ word: 'bounce ideas', desc: 'bertukar ide' }] }]
+    };
+
+    const VOCAB_DATA = [
+      { id: 'v1', word: 'Ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/', pos: 'Adjective', meaning: 'Ada di mana-mana.', example: 'Smartphones are ubiquitous.', synonyms: ['omnipresent'] },
+      { id: 'v2', word: 'Mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/', pos: 'Verb', meaning: 'Mengurangi dampak buruk.', example: 'Trees mitigate heat.', synonyms: ['alleviate'] }
+    ];
+
+    const MOCK_QUESTIONS = [
+      { id: 'mq_vocab_1', category: 'Vocabulary', q: 'Closest synonym for MITIGATE:', options: ['Intensify', 'Alleviate', 'Ignore', 'Duplicate'], answer: 1 },
+      { id: 'mq_gram_1', category: 'Grammar', q: 'Had she studied, she _____ passed.', options: ['will have', 'would', 'would have', 'had'], answer: 2 }
+    ];
+
+    const BANK_STORAGE_KEY = 'apexprep_bank_v1';
+    const BUILTIN_BANK = {
+      reading: structuredClone(READING_DATA),
+      listening: structuredClone(LISTENING_DATA),
+      writing: structuredClone(WRITING_DATA),
+      speaking: structuredClone(SPEAKING_DATA),
+      vocab: structuredClone(VOCAB_DATA),
+      mock: structuredClone(MOCK_QUESTIONS)
+    };
+
+    const DEFAULT_STATE = {
+      mode: 'IELTS',
+      streak: 1,
+      answeredTotal: 0,
+      answeredCorrect: 0,
+      skillScores: { reading: 62, listening: 58, writing: 55, speaking: 50 },
+      masteredVocab: [],
+      writingDrafts: {},
+      dailyTasks: [
+        { id: 't1', text: 'Selesaikan 1 bacaan di Reading Lab', done: false },
+        { id: 't2', text: 'Dengarkan 1 audio di Listening Studio', done: false },
+        { id: 't3', text: 'Hafalkan kosakata di Smart Flashcards', done: false },
+        { id: 't4', text: 'Tulis draf di Writing Lab', done: false },
+        { id: 't5', text: 'Kerjakan Mini Mock Test', done: false }
+      ]
+    };
+
+    let state = loadState();
+    let currentView = 'dashboard';
+    let currentReadingIdx = 0, currentListeningIdx = 0, currentWritingIdx = 0, currentSpeakingIdx = 0;
+    let vocabFilter = 'all', vocabFilteredIdx = 0, isCardFlipped = false;
+    let readingTimerInt = null, readingSec = 1200, writingTimerInt = null, writingSec = 2400, speakingTimerInt = null, speakingSec = 60, mockTimerInt = null, mockSec = 480;
+    let mediaRecorder = null, audioChunks = [], isRecording = false;
+
+    function loadState() {
+      try { const s = localStorage.getItem('apexprep_state_v1'); if (s) return { ...DEFAULT_STATE, ...JSON.parse(s) }; } catch (e) {}
+      return structuredClone(DEFAULT_STATE);
+    }
+    function saveState() { try { localStorage.setItem('apexprep_state_v1', JSON.stringify(state)); } catch (e) {} }
+    function resetAllProgress() {
+      if (!confirm('Hapus semua progres belajar?')) return;
+      localStorage.removeItem('apexprep_state_v1');
+      state = structuredClone(DEFAULT_STATE);
+      renderAll();
+      showToast('Progres direset.');
+    }
+
+    function applyQuestionBank(bank, persist = true) {
+      if (!bank || !Array.isArray(bank.reading) || !Array.isArray(bank.vocab)) {
+        throw new Error('Struktur JSON tidak valid: wajib ada reading dan vocab.');
+      }
+      READING_DATA.splice(0, READING_DATA.length, ...bank.reading);
+      if (Array.isArray(bank.listening)) LISTENING_DATA.splice(0, LISTENING_DATA.length, ...bank.listening);
+      if (bank.writing) Object.assign(WRITING_DATA, bank.writing);
+      if (bank.speaking) Object.assign(SPEAKING_DATA, bank.speaking);
+      VOCAB_DATA.splice(0, VOCAB_DATA.length, ...bank.vocab);
+      if (Array.isArray(bank.mock)) MOCK_QUESTIONS.splice(0, MOCK_QUESTIONS.length, ...bank.mock);
+      if (persist) localStorage.setItem(BANK_STORAGE_KEY, JSON.stringify(bank));
+      currentReadingIdx = currentListeningIdx = vocabFilteredIdx = 0;
+      renderAll();
+    }
+
+    function loadSavedQuestionBank() {
+      try { const raw = localStorage.getItem(BANK_STORAGE_KEY); if (raw) applyQuestionBank(JSON.parse(raw), false); } catch (e) {}
+    }
+
+    function exportQuestionBank() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), reading: READING_DATA, listening: LISTENING_DATA, writing: WRITING_DATA, speaking: SPEAKING_DATA, vocab: VOCAB_DATA, mock: MOCK_QUESTIONS };
+      const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'bank.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('bank.json di-export.');
+    }
+
+    function importQuestionBankFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { applyQuestionBank(JSON.parse(reader.result), true); showToast('Import JSON berhasil.'); }
+        catch (err) { showToast(err.message || 'JSON tidak valid.'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    async function fetchRemoteQuestionBank() {
+      const url = document.getElementById('remote-bank-url')?.value.trim();
+      if (!url) return showToast('Masukkan URL JSON.');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        applyQuestionBank(await res.json(), true);
+        showToast('Bank soal eksternal dimuat.');
+      } catch (err) { showToast(`Fetch gagal (${err.message}).`); }
+    }
+
+    function resetQuestionBank() {
+      localStorage.removeItem(BANK_STORAGE_KEY);
+      applyQuestionBank(structuredClone(BUILTIN_BANK), false);
+      showToast('Bank soal dikembalikan ke bawaan.');
+    }
+
+    function generateLocalReadingPassage() {
+      const idx = READING_DATA.length + 1;
+      READING_DATA.push({
+        id: `r_gen_${Date.now()}`,
+        tag: 'Generated • Academic',
+        title: `Spaced Retrieval Study #${idx}`,
+        paragraphs: ['Testing recall at expanding intervals improves long-term retention compared with passive re-reading.'],
+        questions: [{ id: `rq_gen_${Date.now()}`, q: 'Which method improves retention most?', options: ['Passive re-reading', 'Spaced retrieval', 'Skipping review', 'Highlighting only'], answer: 1, explanation: 'Spaced retrieval memperkuat memori.' }]
+      });
+      localStorage.setItem(BANK_STORAGE_KEY, JSON.stringify({ reading: READING_DATA, listening: LISTENING_DATA, writing: WRITING_DATA, speaking: SPEAKING_DATA, vocab: VOCAB_DATA, mock: MOCK_QUESTIONS }));
+      currentReadingIdx = READING_DATA.length - 1;
+      renderDashboard(); renderReading(); navigate('reading');
+      showToast('1 bacaan baru ditambahkan.');
+    }
+
+    async function generateReadingViaAPI() {
+      const endpoint = document.getElementById('api-endpoint')?.value.trim();
+      const model = document.getElementById('api-model')?.value.trim() || 'gpt-4o-mini';
+      const apiKey = document.getElementById('api-key')?.value.trim();
+      if (!endpoint || !apiKey) return showToast('Isi Endpoint API & API Key.');
+      sessionStorage.setItem('apexprep_api_key', apiKey);
+      try {
+        const prompt = 'Return strict JSON: {"tag":"...","title":"...","paragraphs":["..."],"questions":[{"id":"rq_api_1","q":"...","options":["A","B","C","D"],"answer":0,"explanation":"..."}]}';
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }, body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature: 0.7 }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const parsed = JSON.parse((data.choices?.[0]?.message?.content || '').replace(/```json|```/g, '').trim());
+        READING_DATA.push({ ...parsed, id: `r_api_${Date.now()}` });
+        currentReadingIdx = READING_DATA.length - 1;
+        renderDashboard(); renderReading(); navigate('reading');
+        showToast('Bacaan dari API ditambahkan.');
+      } catch (err) { showToast(`API gagal (${err.message}).`); }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2800);
+    }
+
+    function computeOverallEstimate() {
+      const avg = (state.skillScores.reading + state.skillScores.listening + state.skillScores.writing + state.skillScores.speaking) / 4;
+      if (state.mode === 'IELTS') return { label: `Band ${(Math.max(4, Math.min(9, Math.round((4 + (avg / 100) * 5) * 2) / 2))).toFixed(1)}`, sub: 'Skala 0 – 9.0' };
+      return { label: `${Math.max(40, Math.min(120, Math.round(40 + (avg / 100) * 80)))} / 120`, sub: 'Skala TOEFL iBT' };
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function switchMode(mode) {
+      state.mode = mode; currentWritingIdx = currentSpeakingIdx = 0;
+      saveState(); updateModeUI(); renderWriting(); renderSpeaking(); renderDashboard();
+    }
+
+    function updateModeUI() {
+      document.getElementById('mode-btn-IELTS').className = state.mode === 'IELTS' ? 'py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs' : 'py-1.5 text-xs font-semibold rounded-lg text-slate-500';
+      document.getElementById('mode-btn-TOEFL').className = state.mode === 'TOEFL' ? 'py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-xs' : 'py-1.5 text-xs font-semibold rounded-lg text-slate-500';
+      document.getElementById('header-mode-badge').innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span> Mode: ${state.mode === 'IELTS' ? 'IELTS' : 'TOEFL iBT'}`;
+      document.querySelectorAll('.mode-label').forEach(el => el.textContent = state.mode === 'IELTS' ? 'IELTS Academic' : 'TOEFL iBT / ITP');
+      document.querySelectorAll('.mode-label-short').forEach(el => el.textContent = state.mode);
+      document.getElementById('header-est-score').textContent = `Est. ${computeOverallEstimate().label}`;
+    }
+
+    const VIEW_META = {
+      dashboard: { title: 'Dashboard & Analytics', sub: 'Ringkasan progres, bank soal dinamis & target harian' },
+      reading: { title: 'Reading Comprehension Lab', sub: 'Split-screen bacaan akademik dengan highlighter' },
+      listening: { title: 'Listening Studio', sub: 'Web Speech API (UK & US)' },
+      writing: { title: 'Writing Lab', sub: 'Editor esai, timer, contoh jawaban & rubrik' },
+      speaking: { title: 'Speaking Simulator', sub: 'Cue card, timer & perekam suara' },
+      vocab: { title: 'Smart Flashcards', sub: 'Academic Word List interaktif' },
+      mock: { title: 'Mini Mock Test', sub: 'Simulasi campuran berbatas waktu' }
+    };
+
+    function navigate(view) {
+      currentView = view; toggleSidebar(false);
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === view;
+        btn.className = active ? 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700' : 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100';
+      });
+      document.getElementById('header-title').textContent = VIEW_META[view].title;
+      document.getElementById('header-subtitle').textContent = VIEW_META[view].sub;
+      lucide.createIcons();
+    }
+
+    const formatTime = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+    function renderDashboard() {
+      const est = computeOverallEstimate();
+      document.getElementById('stat-score').textContent = est.label;
+      document.getElementById('stat-score-sub').textContent = est.sub;
+      document.getElementById('header-est-score').textContent = `Est. ${est.label}`;
+      document.getElementById('stat-answered').textContent = state.answeredTotal;
+      document.getElementById('stat-accuracy').textContent = `Akurasi: ${state.answeredTotal ? Math.round((state.answeredCorrect / state.answeredTotal) * 100) : 0}%`;
+      document.getElementById('stat-vocab').textContent = `${state.masteredVocab.length} / ${VOCAB_DATA.length}`;
+      document.getElementById('stat-bank-counts').textContent = `Bank: ${READING_DATA.length} bacaan`;
+      document.getElementById('stat-streak').textContent = `${state.streak} Hari`;
+      document.getElementById('sidebar-streak').textContent = `${state.streak} Hari`;
+
+      const skills = [
+        { key: 'reading', label: 'Reading Comprehension', icon: 'book-open', color: 'bg-indigo-600' },
+        { key: 'listening', label: 'Listening Comprehension', icon: 'headphones', color: 'bg-emerald-500' },
+        { key: 'writing', label: 'Writing Proficiency', icon: 'pen-tool', color: 'bg-amber-500' },
+        { key: 'speaking', label: 'Speaking Fluency', icon: 'mic', color: 'bg-rose-500' }
+      ];
+      document.getElementById('skill-bars-container').innerHTML = skills.map(s => `
+        <div>
+          <div class="flex items-center justify-between text-sm mb-1.5">
+            <span class="font-semibold text-slate-700 flex items-center gap-2"><i data-lucide="${s.icon}" class="w-4 h-4 text-slate-400"></i> ${s.label}</span>
+            <span class="font-bold text-slate-900">${Math.round(state.skillScores[s.key])}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="${s.color} h-full rounded-full" style="width:${Math.round(state.skillScores[s.key])}%"></div></div>
+        </div>
+      `).join('');
+
+      const doneCount = state.dailyTasks.filter(t => t.done).length;
+      document.getElementById('checklist-progress-badge').textContent = `${doneCount}/${state.dailyTasks.length}`;
+      document.getElementById('daily-checklist').innerHTML = state.dailyTasks.map(t => `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl border ${t.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-100'}">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDailyTask('${t.id}')" class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer">
+          <span class="text-xs flex-1 ${t.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${t.text}</span>
+          <button onclick="deleteDailyTask('${t.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+    function toggleDailyTask(id) { const t = state.dailyTasks.find(x => x.id === id); if (t) t.done = !t.done; saveState(); renderDashboard(); }
+    function addDailyTask(e) { e.preventDefault(); const i = document.getElementById('new-task-input'); if (!i.value.trim()) return; state.dailyTasks.push({ id: 't' + Date.now(), text: i.value.trim(), done: false }); i.value = ''; saveState(); renderDashboard(); }
+    function deleteDailyTask(id) { state.dailyTasks = state.dailyTasks.filter(x => x.id !== id); saveState(); renderDashboard(); }
+
+    function renderReading() {
+      document.getElementById('reading-tabs').innerHTML = READING_DATA.map((p, i) => `<button onclick="currentReadingIdx=${i};renderReading();" class="px-3 py-1 rounded-lg text-xs font-semibold ${i === currentReadingIdx ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">Passage ${i + 1}</button>`).join('');
+      const item = READING_DATA[currentReadingIdx];
+      document.getElementById('reading-passage-tag').textContent = item.tag;
+      document.getElementById('reading-passage-title').textContent = item.title;
+      document.getElementById('reading-passage-body').innerHTML = item.paragraphs.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('reading-score-badge').textContent = 'Belum dinilai';
+      document.getElementById('reading-questions-container').innerHTML = item.questions.map((q, qi) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+          <p class="text-sm font-semibold text-slate-900 mb-3">${qi + 1}. ${q.q}</p>
+          <div class="space-y-2">${q.options.map((opt, oi) => `<label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-white cursor-pointer text-xs"><input type="radio" name="rq-${qi}" value="${oi}" class="accent-indigo-600"><span>${opt}</span></label>`).join('')}</div>
+          <div id="rq-exp-${qi}" class="hidden mt-3 p-3 rounded-lg text-xs"></div>
+        </div>
+      `).join('');
+    }
+    function highlightSelection() {
+      const sel = window.getSelection();
+      if (!sel.rangeCount || sel.isCollapsed) return showToast('Blok kalimat di bacaan terlebih dahulu.');
+      const range = sel.getRangeAt(0);
+      if (!document.getElementById('reading-passage-body').contains(range.commonAncestorContainer)) return showToast('Pilih teks dari area bacaan.');
+      try {
+        const mark = document.createElement('mark');
+        mark.className = 'user-highlight';
+        mark.onclick = function() { const p = this.parentNode; p.replaceChild(document.createTextNode(this.textContent), this); p.normalize(); };
+        range.surroundContents(mark); sel.removeAllRanges();
+      } catch (e) { showToast('Highlight satu paragraf dalam satu waktu.'); }
+    }
+    function clearHighlights() { renderReading(); }
+    function resetReadingAnswers() { renderReading(); }
+    function checkReadingAnswers() {
+      const item = READING_DATA[currentReadingIdx];
+      let correct = 0;
+      item.questions.forEach((q, qi) => {
+        const chosen = document.querySelector(`input[name="rq-${qi}"]:checked`);
+        const exp = document.getElementById(`rq-exp-${qi}`);
+        exp.classList.remove('hidden');
+        if (chosen && parseInt(chosen.value) === q.answer) { correct++; exp.className = 'mt-3 p-3 rounded-lg text-xs bg-emerald-50 border border-emerald-200 text-emerald-800'; exp.innerHTML = `<strong>✓ Benar!</strong> ${q.explanation || ''}`; }
+        else { exp.className = 'mt-3 p-3 rounded-lg text-xs bg-rose-50 border border-rose-200 text-rose-800'; exp.innerHTML = `<strong>✗ Kurang tepat.</strong> Jawaban: <strong>${q.options[q.answer]}</strong>. ${q.explanation || ''}`; }
+      });
+      document.getElementById('reading-score-badge').textContent = `Skor: ${correct}/${item.questions.length}`;
+      state.answeredTotal += item.questions.length; state.answeredCorrect += correct;
+      state.skillScores.reading = Math.min(100, Math.round(state.skillScores.reading * 0.65 + (correct / item.questions.length) * 35));
+      saveState(); renderDashboard();
+    }
+    function toggleReadingTimer() {
+      const btn = document.getElementById('reading-timer-btn');
+      if (readingTimerInt) { clearInterval(readingTimerInt); readingTimerInt = null; btn.textContent = 'Resume'; }
+      else { btn.textContent = 'Pause'; readingTimerInt = setInterval(() => { if (readingSec > 0) { readingSec--; document.getElementById('reading-timer').textContent = formatTime(readingSec); } }, 1000); }
+    }
+
+    function renderListening() {
+      document.getElementById('listening-tabs').innerHTML = LISTENING_DATA.map((l, i) => `<button onclick="currentListeningIdx=${i};renderListening();" class="px-3 py-1 rounded-lg text-xs font-semibold ${i === currentListeningIdx ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">Audio ${i + 1}</button>`).join('');
+      const item = LISTENING_DATA[currentListeningIdx];
+      document.getElementById('listening-title').textContent = item.title;
+      document.getElementById('audio-context-label').textContent = item.context;
+      document.getElementById('listening-transcript').textContent = item.transcript;
+      document.getElementById('listening-transcript').classList.add('hidden');
+      stopListeningAudio();
+      document.getElementById('listening-questions-container').innerHTML = item.questions.map((q, qi) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/40">
+          <p class="text-sm font-semibold text-slate-900 mb-3">${qi + 1}. ${q.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oi) => `<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-white cursor-pointer text-xs"><input type="radio" name="lq-${qi}" value="${oi}" class="accent-indigo-600"><span>${opt}</span></label>`).join('')}</div>
+          <div id="lq-fb-${qi}" class="hidden mt-2 text-xs font-semibold"></div>
+        </div>
+      `).join('');
+    }
+    function toggleTranscript() { document.getElementById('listening-transcript').classList.toggle('hidden'); }
+    function playListeningAudio() {
+      if (!('speechSynthesis' in window)) return showToast('Browser tidak mendukung speechSynthesis.');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(LISTENING_DATA[currentListeningIdx].transcript);
+      u.lang = document.getElementById('listening-accent').value;
+      u.rate = parseFloat(document.getElementById('listening-rate').value);
+      u.onstart = () => { document.getElementById('audio-progress-bar').style.width = '65%'; };
+      u.onend = () => { document.getElementById('audio-progress-bar').style.width = '100%'; };
+      window.speechSynthesis.speak(u);
+    }
+    function pauseListeningAudio() { if ('speechSynthesis' in window) window.speechSynthesis.paused ? window.speechSynthesis.resume() : window.speechSynthesis.pause(); }
+    function stopListeningAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('audio-progress-bar').style.width = '0%'; }
+    function checkListeningAnswers() {
+      const item = LISTENING_DATA[currentListeningIdx];
+      let correct = 0;
+      item.questions.forEach((q, qi) => {
+        const chosen = document.querySelector(`input[name="lq-${qi}"]:checked`);
+        const fb = document.getElementById(`lq-fb-${qi}`);
+        fb.classList.remove('hidden');
+        if (chosen && parseInt(chosen.value) === q.answer) { correct++; fb.className = 'mt-2 text-xs font-semibold text-emerald-700'; fb.textContent = '✓ Benar!'; }
+        else { fb.className = 'mt-2 text-xs font-semibold text-rose-600'; fb.textContent = `✗ Jawaban: ${q.options[q.answer]}`; }
+      });
+      state.answeredTotal += item.questions.length; state.answeredCorrect += correct;
+      state.skillScores.listening = Math.min(100, Math.round(state.skillScores.listening * 0.65 + (correct / item.questions.length) * 35));
+      saveState(); renderDashboard();
+    }
+
+    const RUBRIC_ITEMS = [
+      { title: 'Task Response', desc: 'Menjawab seluruh prompt dengan jelas.' },
+      { title: 'Coherence & Cohesion', desc: 'Alur paragraf & transisi rapi.' },
+      { title: 'Lexical Resource', desc: 'Kosakata akademik bervariasi.' },
+      { title: 'Grammar Accuracy', desc: 'Kalimat kompleks minim salah.' }
+    ];
+    function renderWriting() {
+      const list = WRITING_DATA[state.mode];
+      if (currentWritingIdx >= list.length) currentWritingIdx = 0;
+      document.getElementById('writing-tabs').innerHTML = list.map((w, i) => `<button onclick="currentWritingIdx=${i};renderWriting();" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${i === currentWritingIdx ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${w.badge.split('•')[0]}</button>`).join('');
+      const item = list[currentWritingIdx];
+      document.getElementById('writing-task-badge').textContent = item.badge;
+      document.getElementById('writing-prompt-title').textContent = item.title;
+      document.getElementById('writing-prompt-desc').textContent = item.desc;
+      document.getElementById('writing-min-words').textContent = item.minWords;
+      document.getElementById('writing-rec-time').textContent = item.recTime;
+      document.getElementById('writing-sample-container').textContent = item.sample;
+      document.getElementById('writing-sample-container').classList.add('hidden');
+      document.getElementById('writing-editor').value = state.writingDrafts[item.id] || '';
+      handleWritingInput();
+      document.getElementById('writing-rubric-list').innerHTML = RUBRIC_ITEMS.map(r => `<label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer"><input type="checkbox" onchange="updateRubricScore()" class="rubric-check mt-0.5 w-4 h-4 accent-indigo-600"><div><div class="text-xs font-bold text-slate-800">${r.title}</div><div class="text-[11px] text-slate-500">${r.desc}</div></div></label>`).join('');
+      updateRubricScore();
+    }
+    function handleWritingInput() {
+      const item = WRITING_DATA[state.mode][currentWritingIdx];
+      const text = document.getElementById('writing-editor').value;
+      document.getElementById('writing-word-count').textContent = `${text.trim() ? text.trim().split(/\s+/).length : 0} kata`;
+      state.writingDrafts[item.id] = text; saveState();
+    }
+    function saveWritingDraft() { handleWritingInput(); showToast('Draf tersimpan.'); }
+    function clearWritingEditor() { document.getElementById('writing-editor').value = ''; handleWritingInput(); }
+    function toggleSampleEssay() { document.getElementById('writing-sample-container').classList.toggle('hidden'); }
+    function updateRubricScore() {
+      const c = document.querySelectorAll('.rubric-check:checked').length;
+      document.getElementById('rubric-score-badge').textContent = `${c}/4`;
+      if (c > 0) { state.skillScores.writing = Math.min(100, Math.max(state.skillScores.writing, 50 + c * 10)); saveState(); renderDashboard(); }
+    }
+    function toggleWritingTimer() {
+      const btn = document.getElementById('writing-timer-btn');
+      if (writingTimerInt) { clearInterval(writingTimerInt); writingTimerInt = null; btn.textContent = 'Resume'; }
+      else { btn.textContent = 'Pause'; writingTimerInt = setInterval(() => { if (writingSec > 0) { writingSec--; document.getElementById('writing-timer').textContent = formatTime(writingSec); } }, 1000); }
+    }
+
+    function renderSpeaking() {
+      const list = SPEAKING_DATA[state.mode];
+      if (currentSpeakingIdx >= list.length) currentSpeakingIdx = 0;
+      document.getElementById('speaking-tabs').innerHTML = list.map((s, i) => `<button onclick="currentSpeakingIdx=${i};renderSpeaking();" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${i === currentSpeakingIdx ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${s.part.split('•')[0]}</button>`).join('');
+      const item = list[currentSpeakingIdx];
+      document.getElementById('speaking-part-badge').textContent = item.part;
+      document.getElementById('speaking-prep-label').textContent = `${item.prep}s`;
+      document.getElementById('speaking-talk-label').textContent = `${item.talk}s`;
+      document.getElementById('speaking-prompt-title').textContent = item.title;
+      document.getElementById('speaking-bullets').innerHTML = item.bullets.map(b => `<li>${b}</li>`).join('');
+      document.getElementById('speaking-vocab-list').innerHTML = item.vocab.map(v => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><div class="text-xs font-bold text-indigo-700">${v.word}</div><div class="text-[11px] text-slate-500">${v.desc}</div></div>`).join('');
+      resetSpeakingTimer();
+    }
+    function startSpeakingPhase(phase) {
+      const item = SPEAKING_DATA[state.mode][currentSpeakingIdx];
+      clearInterval(speakingTimerInt);
+      speakingSec = phase === 'prep' ? item.prep : item.talk;
+      document.getElementById('speaking-phase-badge').textContent = phase === 'prep' ? 'Preparation' : 'Speaking!';
+      document.getElementById('speaking-timer-display').textContent = formatTime(speakingSec);
+      speakingTimerInt = setInterval(() => { if (speakingSec > 0) { speakingSec--; document.getElementById('speaking-timer-display').textContent = formatTime(speakingSec); } else clearInterval(speakingTimerInt); }, 1000);
+    }
+    function resetSpeakingTimer() {
+      clearInterval(speakingTimerInt);
+      const item = SPEAKING_DATA[state.mode][currentSpeakingIdx];
+      document.getElementById('speaking-timer-display').textContent = formatTime(item.prep);
+      document.getElementById('speaking-phase-badge').textContent = 'Siap';
+    }
+    async function toggleRecording() {
+      const btn = document.getElementById('btn-record-toggle');
+      const playback = document.getElementById('speaking-audio-playback');
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream); audioChunks = [];
+          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+          mediaRecorder.onstop = () => {
+            playback.src = URL.createObjectURL(new Blob(audioChunks, { type: 'audio/webm' }));
+            playback.classList.remove('hidden'); stream.getTracks().forEach(t => t.stop());
+            state.skillScores.speaking = Math.min(100, state.skillScores.speaking + 5); saveState(); renderDashboard();
+          };
+          mediaRecorder.start(); isRecording = true;
+          btn.classList.add('recording-active', 'bg-rose-600');
+          document.getElementById('rec-status-title').textContent = 'Sedang merekam...';
+        } catch (err) { showToast('Izin mikrofon ditolak.'); }
+      } else {
+        mediaRecorder.stop(); isRecording = false;
+        btn.classList.remove('recording-active', 'bg-rose-600');
+        document.getElementById('rec-status-title').textContent = 'Rekaman tersimpan';
+      }
+    }
+
+    function getFilteredVocab() {
+      if (vocabFilter === 'mastered') return VOCAB_DATA.filter(v => state.masteredVocab.includes(v.id));
+      if (vocabFilter === 'learning') return VOCAB_DATA.filter(v => !state.masteredVocab.includes(v.id));
+      return VOCAB_DATA;
+    }
+    function setVocabFilter(f) { vocabFilter = f; vocabFilteredIdx = 0; isCardFlipped = false; renderVocab(); }
+    function renderVocab() {
+      ['all', 'learning', 'mastered'].forEach(f => { document.getElementById(`vf-${f}`).className = vocabFilter === f ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600'; });
+      document.getElementById('vf-count-all').textContent = VOCAB_DATA.length;
+      const list = getFilteredVocab();
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+      if (!list.length) return;
+      const card = list[vocabFilteredIdx % list.length];
+      document.getElementById('vocab-index-label').textContent = `Kartu ${(vocabFilteredIdx % list.length) + 1} / ${list.length}`;
+      document.getElementById('fc-word').textContent = card.word;
+      document.getElementById('fc-phonetic').textContent = card.phonetic;
+      document.getElementById('fc-pos').textContent = card.pos;
+      document.getElementById('fc-status-tag').textContent = state.masteredVocab.includes(card.id) ? '✓ Sudah Hafal' : 'Belum Hafal';
+      document.getElementById('fc-meaning').textContent = card.meaning;
+      document.getElementById('fc-example').textContent = `"${card.example}"`;
+      document.getElementById('fc-synonyms').innerHTML = card.synonyms.map(s => `<span class="px-2 py-0.5 rounded bg-white/15">${s}</span>`).join('');
+    }
+    function flipCard() { isCardFlipped = !isCardFlipped; document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped); }
+    function nextFlashcard() { const l = getFilteredVocab(); if (!l.length) return; isCardFlipped = false; vocabFilteredIdx = (vocabFilteredIdx + 1) % l.length; renderVocab(); }
+    function prevFlashcard() { const l = getFilteredVocab(); if (!l.length) return; isCardFlipped = false; vocabFilteredIdx = (vocabFilteredIdx - 1 + l.length) % l.length; renderVocab(); }
+    function markVocabStatus(mastered) {
+      const l = getFilteredVocab(); if (!l.length) return;
+      const card = l[vocabFilteredIdx % l.length];
+      if (mastered && !state.masteredVocab.includes(card.id)) state.masteredVocab.push(card.id);
+      if (!mastered) state.masteredVocab = state.masteredVocab.filter(id => id !== card.id);
+      saveState(); renderDashboard(); nextFlashcard();
+    }
+    function speakCurrentWord() {
+      const l = getFilteredVocab(); if (!l.length || !('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(l[vocabFilteredIdx % l.length].word); u.lang = 'en-US';
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    }
+
+    function startMockTest() {
+      document.getElementById('mock-intro').classList.add('hidden');
+      document.getElementById('mock-results').classList.add('hidden');
+      document.getElementById('mock-active').classList.remove('hidden');
+      mockSec = 480; clearInterval(mockTimerInt);
+      mockTimerInt = setInterval(() => { if (mockSec > 0) { mockSec--; document.getElementById('mock-timer').textContent = formatTime(mockSec); } else submitMockTest(); }, 1000);
+      document.getElementById('mock-questions-list').innerHTML = MOCK_QUESTIONS.map((q, qi) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">${q.category}</span>
+          <p class="text-sm font-semibold text-slate-900 mt-2 mb-3">${qi + 1}. ${q.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oi) => `<label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-xs"><input type="radio" name="mq-${qi}" value="${oi}" onchange="updateMockProgress()" class="accent-indigo-600"><span>${opt}</span></label>`).join('')}</div>
+        </div>
+      `).join('');
+      updateMockProgress();
+    }
+    function updateMockProgress() {
+      const n = MOCK_QUESTIONS.filter((_, qi) => document.querySelector(`input[name="mq-${qi}"]:checked`)).length;
+      document.getElementById('mock-progress-text').textContent = `Terjawab ${n} / ${MOCK_QUESTIONS.length}`;
+    }
+    function submitMockTest() {
+      clearInterval(mockTimerInt);
+      let correct = 0; const cats = {};
+      MOCK_QUESTIONS.forEach((q, qi) => {
+        cats[q.category] = cats[q.category] || { ok: 0, total: 0 }; cats[q.category].total++;
+        const chosen = document.querySelector(`input[name="mq-${qi}"]:checked`);
+        if (chosen && parseInt(chosen.value) === q.answer) { correct++; cats[q.category].ok++; }
+      });
+      const pct = Math.round((correct / MOCK_QUESTIONS.length) * 100);
+      const converted = state.mode === 'IELTS' ? `Band ${(Math.round((4 + (pct / 100) * 5) * 2) / 2).toFixed(1)}` : `${Math.round(40 + (pct / 100) * 80)} / 120`;
+      document.getElementById('mock-active').classList.add('hidden');
+      document.getElementById('mock-results').classList.remove('hidden');
+      document.getElementById('mock-final-score').textContent = converted;
+      document.getElementById('mock-final-raw').textContent = `Benar ${correct} dari ${MOCK_QUESTIONS.length} soal (${pct}%)`;
+      document.getElementById('mock-category-breakdown').innerHTML = Object.entries(cats).map(([k, v]) => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between text-xs font-bold"><span>${k}</span><span>${v.ok}/${v.total}</span></div>`).join('');
+      document.getElementById('mock-evaluation-tip').textContent = 'Evaluasi selesai. Lanjutkan latihan pada kategori dengan akurasi terendah.';
+      state.answeredTotal += MOCK_QUESTIONS.length; state.answeredCorrect += correct; saveState(); renderDashboard();
+    }
+
+    function renderAll() { updateModeUI(); renderDashboard(); renderReading(); renderListening(); renderWriting(); renderSpeaking(); renderVocab(); navigate(currentView); }
+    window.addEventListener('DOMContentLoaded', () => { loadSavedQuestionBank(); renderAll(); if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); });
+  </script>
+</body>
+</html>
